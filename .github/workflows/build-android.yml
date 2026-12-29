@@ -1,4 +1,4 @@
-name: 构建安卓 APK 和 AAB
+name: 构建安卓 APK
 
 on:
   push:
@@ -48,17 +48,16 @@ jobs:
             exit 1
           fi
 
-      - name: 编译 APK 和 AAB
+      - name: 编译 APK
         working-directory: android
-        run: gradle assembleDirectRelease bundlePlayRelease --no-daemon
+        run: gradle assembleDirectRelease --no-daemon
 
       - name: 重命名
         run: |
           cp android/app/build/outputs/apk/direct/release/app-direct-release.apk HanziBattle.apk
-          cp android/app/build/outputs/bundle/playRelease/app-play-release.aab HanziBattle.aab
-          ls -la HanziBattle.apk HanziBattle.aab
+          ls -la HanziBattle.apk
 
-      - name: 发布到 Releases（APK 和 AAB 分开，可直接下载）
+      - name: 发布到 Releases（APK，可直接下载）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -69,13 +68,12 @@ jobs:
             echo "第 ${{ github.run_number }} 次构建。"
             echo
             echo "- **HanziBattle.apk**：手机直接下载安装（需要允许安装未知来源应用），完全离线可用。"
-            echo "- **HanziBattle.aab**：上架 Google Play 用，手机不能直接安装（Play 版不含自动检查更新，由 Play 商店负责更新）。"
             echo
             cat latest-notes.md
           } > release-notes.md
 
           gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest HanziBattle.apk HanziBattle.aab \
+          gh release create apk-latest HanziBattle.apk \
             --title "汉字对决 ${VERSION:-（最新）}" \
             --notes-file release-notes.md \
             --latest
